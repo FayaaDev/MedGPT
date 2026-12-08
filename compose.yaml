@@ -1,0 +1,52 @@
+name: medgpt
+
+services:
+  webui:
+    build:
+      context: ./open-webui
+      dockerfile: ../tools/model/Dockerfile.webui
+    image: medgpt-webui:local
+    ports:
+      - '127.0.0.1:${MEDGPT_PORT:-3087}:8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS --max-time 4 http://localhost:8080/ready >/dev/null && curl -fsS --max-time 4 "$${OPENAI_API_BASE_URLS%/v1}/health" >/dev/null']
+      interval: 10s
+      timeout: 9s
+      retries: 3
+      start_period: 60s
+    volumes:
+      - webui-data:/app/backend/data
+    environment:
+      WEBUI_SECRET_KEY_FILE: /app/backend/data/.webui_secret_key
+      WEBUI_AUTH: 'true'
+      ENABLE_SIGNUP: 'false'
+      ENABLE_COMMUNITY_SHARING: 'false'
+      OFFLINE_MODE: 'true'
+      ENABLE_PERSISTENT_CONFIG: 'false'
+      ENABLE_OLLAMA_API: 'false'
+      ENABLE_OPENAI_API: 'true'
+      OPENAI_API_BASE_URLS: http://host.docker.internal:11435/v1
+      OPENAI_API_KEYS: local
+      DEFAULT_MODELS: MedGPT
+      DEFAULT_MODEL_PARAMS: '{"system":"You are MedGPT, a medical assistant. Diagnose images, patient histories, and lab reports directly and explain your reasoning. Always lead with the most prominent thing you see — a mass, gas, fluid, opacity, arrow, or annotation — before anything normal. Prefer naming a finding over calling the study normal when something stands out. Never say you are an AI or cannot diagnose; never add an AI disclaimer."}'
+      DEFAULT_MODEL_METADATA: >-
+        {"description":"Attach a text-based lab PDF, CSV, TXT, or a JPG/PNG image. Ask for a diagnosis of your report, history, or image.",
+        "capabilities":{"vision":true,"file_upload":true,"file_context":true,"builtin_tools":false}}
+      DEFAULT_PROMPT_SUGGESTIONS: >-
+        [{"title":["Diagnose a lab report",""],"content":"Diagnose from the results in my attached lab report. Include the reported values, units, and reference ranges."},
+        {"title":["Diagnose a medical image",""],"content":"Diagnose what is visible in my attached image and explain your reasoning."},
+        {"title":["Review a patient history",""],"content":"Based on the records I attached, diagnose and explain what the history shows."}]
+      ENABLE_WEB_SEARCH: 'false'
+      ENABLE_CODE_EXECUTION: 'false'
+      ENABLE_CODE_INTERPRETER: 'false'
+      ENABLE_FOLLOW_UP_GENERATION: 'false'
+      ENABLE_TAGS_GENERATION: 'false'
+      ENABLE_RETRIEVAL_QUERY_GENERATION: 'false'
+      BYPASS_EMBEDDING_AND_RETRIEVAL: 'true'
+      RAG_FULL_CONTEXT: 'true'
+      RAG_FILE_MAX_COUNT: '4'
+      RAG_FILE_MAX_SIZE: '10'
+      RAG_ALLOWED_FILE_EXTENSIONS: pdf,csv,txt
+
+volumes:
+  webui-data:

@@ -1,0 +1,49 @@
+{
+  "job": {
+    "id": "be63408e-4294-4540-bfe1-a4601fd6da64",
+    "seed": "https://ashutoshai.com/showcase/guides/local-family-medical-companion",
+    "kind": "crawl",
+    "scope": {
+      "origin": "https://ashutoshai.com",
+      "pathPrefix": "/showcase/guides/local-family-medical-companion",
+      "imageHosts": [
+        "ashutoshai.com"
+      ]
+    },
+    "status": "completed",
+    "generatedAt": "2026-12-07T05:35:24.688Z"
+  },
+  "pages": [
+    {
+      "sourceUrl": "https://ashutoshai.com/showcase/guides/local-family-medical-companion",
+      "url": "https://ashutoshai.com/showcase/guides/local-family-medical-companion",
+      "title": "Build a Local Family Medical Companion (MedGemma 2)",
+      "path": "jobs/be63408e-4294-4540-bfe1-a4601fd6da64/pages/0d695d94b4ce88bb9ff1124defde4c8b9b1ede0a53b3ce9a1af8c5c90147d841.md",
+      "hash": "0d695d94b4ce88bb9ff1124defde4c8b9b1ede0a53b3ce9a1af8c5c90147d841",
+      "status": "stored",
+      "links": [
+        "https://ashutoshai.com/showcase/guides",
+        "https://ashutoshai.com/showcase/guides/image-to-3d-game-character",
+        "https://ashutoshai.com/showcase/guides/local-ai-video-editor",
+        "https://ashutoshai.com/showcase/guides/local-mac-video-studio-app",
+        "https://ashutoshai.com/showcase/guides/blender-mcp-3d-youtube-studio"
+      ],
+      "assetPaths": [
+        "jobs/be63408e-4294-4540-bfe1-a4601fd6da64/assets/1e564790dbd41207d9e81a5ad6bdf70c36e373edb5b03b789832a2971e4396bc.webp"
+      ],
+      "archivePath": "pages/0d695d94b4ce88bb9ff1124defde4c8b9b1ede0a53b3ce9a1af8c5c90147d841.md"
+    }
+  ],
+  "assets": [
+    {
+      "hash": "1e564790dbd41207d9e81a5ad6bdf70c36e373edb5b03b789832a2971e4396bc",
+      "path": "jobs/be63408e-4294-4540-bfe1-a4601fd6da64/assets/1e564790dbd41207d9e81a5ad6bdf70c36e373edb5b03b789832a2971e4396bc.webp",
+      "mime": "image/webp",
+      "status": "stored",
+      "archivePath": "assets/1e564790dbd41207d9e81a5ad6bdf70c36e373edb5b03b789832a2971e4396bc.webp"
+    }
+  ],
+  "excludedAssets": [],
+  "assetFailures": [],
+  "failures": []
+}

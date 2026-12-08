@@ -1,0 +1,16 @@
+{
+  "segments": [
+    {
+      "id": "mix-visit",
+      "text": "زيارة العظام — 2026-08: دوّن الطبيب استمرار ألم الكتف الأيسر عند رفع الذراع. Referral placed for physiotherapy."
+    },
+    {
+      "id": "mix-imaging",
+      "text": "STUDY-M42 — Encounter: 2026-08-12; Report: 2026-08-14. Shoulder X-ray: no acute fracture; mild AC joint osteoarthritis."
+    },
+    {
+      "id": "mix-med",
+      "text": "أفاد المريض بأنه أوقف ibuprofen بسبب ألم المعدة. لم يُذكر تاريخ الإيقاف."
+    }
+  ]
+}
