@@ -4,8 +4,8 @@
 
 - Use the **root** `compose.yaml` and [README.md](README.md). `open-webui/docker-compose.yaml` and its Makefile launch the upstream Ollama stack, a different app configuration.
 - `sh tools/model/serve-chat.sh` runs a warm, native llama.cpp server for Apple Silicon Metal. It needs both pinned GGUF files from the README. Docker Desktop reaches it at `host.docker.internal:11435`; llama.cpp itself binds to `127.0.0.1:11435`.
-- Portless maps `http://medgpt.localhost:1355` to the loopback Docker port `3087`. A Portless 502 can mean the container is stopped: check `docker compose ps`, `http://127.0.0.1:3087/health`, and `http://127.0.0.1:11435/health` before changing the proxy. The `medgpt_webui-data` volume holds uploads, accounts, and history.
-- `.opencode/plugins/howtorun/tui.ts` reads the first three `sh` blocks and the `[MedGPT]` link from the root README. Keep that structure or update the reader when changing run instructions.
+- WebUI is available directly at `http://127.0.0.1:3087` by default. Optional Portless maps `http://medgpt.localhost:1355` to that port. A Portless 502 can mean the container is stopped: check `docker compose ps`, `http://127.0.0.1:3087/health`, and `http://127.0.0.1:11435/health` before changing the proxy. The `medgpt_webui-data` volume holds uploads, accounts, and history.
+- `.opencode/plugins/howtorun/tui.ts` reads the first `sh` block from the root README. Keep that structure or update the reader when changing run instructions.
 
 ## Change and verify
 

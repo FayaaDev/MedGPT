@@ -1,21 +1,51 @@
 # MedGPT
 
-Use Open WebUI to ask about lab reports and exported medical images. MedGemma 2 runs on your Mac and diagnoses images, patient histories, and lab reports.
+MedGPT is a local chat app for exploring lab reports, patient histories, and exported medical images. Open WebUI runs in Docker, while MedGemma 2 E4B runs on your Apple Silicon Mac through llama.cpp with Metal acceleration. Document processing and inference stay on your Mac.
 
-## One-time setup
+MedGPT is experimental and has not been validated for clinical use.
 
-On Apple Silicon, install Docker Desktop, Portless, Hugging Face CLI, and a llama.cpp build with `llama serve` and MedGemma 2 vision (tested build 12359). Download the model and vision projector, if not already present, and register the Portless alias once:
+## Run on Apple Silicon
+
+### Prerequisites
+
+- An Apple Silicon Mac and a native macOS terminal.
+- [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/), installed and running.
+- A native [llama.cpp](https://github.com/ggml-org/llama.cpp) build with `llama serve` and MedGemma 2 vision support. Homebrew's `llama.cpp` build 12359 was tested.
+- The [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli) (`hf`) if the model files aren't already on disk. The first run needs internet access and about 6.2 GB for the weights, plus space for the Docker image and uploads.
+
+### Start MedGPT
+
+Clone with `git clone https://github.com/FayaaDev/MedGPT.git`, then enter the checkout with `cd MedGPT`. From that directory, run:
+
+```sh
+sh run-medgpt.sh
+```
+
+The launcher downloads missing model files, starts the model and WebUI, and prints the address once both are ready. The first Docker build also compiles the bundled WebUI and can take several minutes.
+
+1. Open the printed URL. The direct address is [http://127.0.0.1:3087](http://127.0.0.1:3087) by default. If Portless is already installed, the launcher can also use `http://medgpt.localhost:1355`.
+2. Create the first local admin account. Self-signup closes after that.
+3. Select **MedGPT**, choose **+ → Upload Files**, and ask a question. For example: “Which values are outside the reference ranges in this report?”
+
+Keep the launcher terminal open. Press `Ctrl+C` to stop the model and run `docker compose down` from the repository root to stop WebUI.
+
+| Setting | Default |
+| --- | --- |
+| `MEDGPT_WEIGHTS_DIR` | `$HOME/.local/share/medj/models` |
+| `MEDGPT_PORT` | `3087` |
+
+Use the [root Compose file](compose.yaml) for MedGPT. The Compose file under `open-webui/` starts the upstream Ollama stack.
+
+## Manual setup
+
+Download the model and vision projector if you do not already have them:
 
 ```sh
 hf download ggml-org/medgemma-2-E4B-it-GGUF \
   medgemma-2-E4B-it-Q4_K_M.gguf mmproj-medgemma-2-E4B-it-Q8_0.gguf \
   --revision d0468cf62617bbcdb51df0e5b82733c3b9d1fe19 \
   --local-dir "$HOME/.local/share/medj/models"
-
-portless alias medgpt 3087
 ```
-
-## Run
 
 From the project root, start the model in one terminal and keep it running:
 
@@ -27,12 +57,9 @@ In another terminal:
 
 ```sh
 docker compose up -d --build --wait
-portless proxy start --unprivileged --no-tls -p 1355
 ```
 
-Open [MedGPT](http://medgpt.localhost:1355) and create the first local admin account. Self-signup is closed after that. Select **MedGPT**, attach files using **+ → Upload Files**, and ask a question. `MEDGPT_WEIGHTS_DIR` overrides the model directory. If you override the Docker port with `MEDGPT_PORT`, update the Portless alias to match.
-
-The first image build also compiles the bundled WebUI. `docker compose up --wait` checks that both WebUI and the local model are ready.
+`docker compose up --wait` checks that both WebUI and the local model are ready. Open `http://127.0.0.1:3087`, or use your configured `MEDGPT_PORT`.
 
 ## Files and storage
 
@@ -44,7 +71,11 @@ Open WebUI processes documents locally and uses the local llama.cpp endpoint. Bo
 
 Deleting a chat leaves the original uploads in storage. To remove an original, use **Settings → Data Controls → Manage Files**. Deleting a file makes it unavailable to other chats that use it.
 
-Stop Open WebUI with `docker compose down` and stop the model with `Ctrl+C` in its terminal.
+## Troubleshooting
+
+- **Docker isn't running:** Start Docker Desktop and rerun the launcher.
+- **Port `11435` is occupied:** Stop the existing model server before rerunning the launcher.
+- **The browser won't connect:** Check `docker compose ps`, then try `http://127.0.0.1:3087/health` for WebUI and `http://127.0.0.1:11435/health` for the model. Use your configured `MEDGPT_PORT` if you've changed it.
 
 ## Attachment regression checks
 
@@ -63,3 +94,9 @@ docker compose config --format json |
     --mount "type=bind,src=$PWD/tools/model/check-chat-attachments.py,dst=/tmp/check-chat-attachments.py,readonly" \
     --entrypoint python medgpt-webui:local /tmp/check-chat-attachments.py
 ```
+
+## Repository notes
+
+- [`open-webui/`](open-webui/) contains the bundled Open WebUI source. See its [license](open-webui/LICENSE).
+- [`tools/model/`](tools/model/) contains the WebUI Dockerfile, the native model launcher, and the attachment checks. Its [model notes](tools/model/README.md) cover the separate Bun text extraction experiment and the model terms.
+- [`example/`](example/) contains reference material. The model weights are downloaded separately.

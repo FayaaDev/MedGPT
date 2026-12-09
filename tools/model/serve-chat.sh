@@ -10,6 +10,25 @@ if ! command -v llama >/dev/null; then
   exit 1
 fi
 
+if [ "${1:-}" = --download ]; then
+  set --
+  for file in "$model" "$projector"; do
+    if [ ! -s "$file" ]; then
+      set -- "$@" "${file##*/}"
+    fi
+  done
+  if [ "$#" -gt 0 ]; then
+    if ! command -v hf >/dev/null; then
+      echo 'Install the Hugging Face CLI (hf) to download the missing model files.' >&2
+      exit 1
+    fi
+    hf download ggml-org/medgemma-2-E4B-it-GGUF "$@" \
+      --revision d0468cf62617bbcdb51df0e5b82733c3b9d1fe19 \
+      --local-dir "$weights"
+  fi
+  exit 0
+fi
+
 for file in "$model" "$projector"; do
   if [ ! -s "$file" ]; then
     printf 'Missing model file: %s. See README.md for setup.\n' "$file" >&2
