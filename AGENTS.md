@@ -1,15 +1,17 @@
 # MedGPT
 
-## Run the actual app
+## Run and build
 
-- Use the **root** `compose.yaml` and [README.md](README.md). `open-webui/docker-compose.yaml` and its Makefile launch the upstream Ollama stack, a different app configuration.
-- `sh tools/model/serve-chat.sh` runs a warm, native llama.cpp server for Apple Silicon Metal. It needs both pinned GGUF files from the README. Docker Desktop reaches it at `host.docker.internal:11435`; llama.cpp itself binds to `127.0.0.1:11435`.
-- WebUI is available directly at `http://127.0.0.1:3087` by default. Optional Portless maps `http://medgpt.localhost:1355` to that port. A Portless 502 can mean the container is stopped: check `docker compose ps`, `http://127.0.0.1:3087/health`, and `http://127.0.0.1:11435/health` before changing the proxy. The `medgpt_webui-data` volume holds uploads, accounts, and history.
-- `.opencode/plugins/howtorun/tui.ts` reads the first `sh` block from the root README. Keep that structure or update the reader when changing run instructions.
+- Run `sh run-medgpt.sh` or follow the manual setup in the [root README](README.md). Always use root `compose.yaml`; `open-webui/docker-compose.yaml` and its Makefile start upstream Ollama.
+- WebUI runs in Docker; `tools/model/serve-chat.sh` runs llama.cpp natively for Metal. It binds at `127.0.0.1:11435`, and Docker reaches it at `host.docker.internal:11435`. Keep the README's manual model download in sync with the two pinned GGUF files in the launcher.
+- If optional Portless returns 502, check `docker compose ps` and `/health` on `127.0.0.1:3087` (default WebUI) and `127.0.0.1:11435` (model) before changing the proxy. Keep `medgpt_webui-data` when restarting; it holds accounts, uploads, and chat history.
+- [`tools/model/Dockerfile.webui`](tools/model/Dockerfile.webui) builds the bundled frontend with Bun and Node 22, then adds it to the pinned Open WebUI slim image. **Local backend edits reach the image only for files listed in its `COPY` instructions.** The build reuses Pyodide assets from the base image.
+- `/howtorun` reads the first `sh` block in the root README via `.opencode/plugins/howtorun/tui.ts`. Keep that block runnable from the checkout.
 
-## Change and verify
+## Verify changes
 
-- `tools/model/Dockerfile.webui` builds the bundled frontend with Bun-installed dependencies, adds `pypdf` to the upstream slim image, and copies the local backend overrides listed in the Dockerfile. `docker compose up -d --build --wait` checks WebUI and the local llama.cpp server. For checkout frontend checks, work in `open-webui/` and use `bun run check` or `bunx vitest run <test-path>`.
-- `compose.yaml` sets the model prompt and capabilities. Keep `file_context: true` with `builtin_tools: false` for direct report text: browser chats have session IDs and take a different path than bare `/api/chat/completions` calls. When changing attachments, verify a synthetic PDF and image together in the browser, then ask a follow-up without reattaching.
-- `docker compose config --quiet` validates root config; `sh -n tools/model/serve-chat.sh` checks launcher syntax. The README lists checks for PDF extraction, upload limits, and PDF-plus-image chat in disposable containers with external networking disabled.
-- `example/` is reference material. The Bun extractor under `tools/model/medgemma-2/` is a separate text-only experiment. See `tools/model/README.md` for the standalone samples and the historical MedJ fixture results.
+- From the root, `docker compose config --quiet` and `sh -n run-medgpt.sh && sh -n tools/model/serve-chat.sh` check config and launcher syntax. `docker compose build webui` needs no running model; `docker compose up -d --build --wait` requires the native model because the health check probes both services.
+- From `open-webui/`, install with `ONNXRUNTIME_NODE_INSTALL_CUDA=skip bun install --frozen-lockfile` (uses `package-lock.json`), then run `bun run check` or `bunx vitest run <test-path>`. The Docker build does not typecheck. The `lint:frontend` and `format` scripts rewrite files.
+- Preserve the configured prompt in `compose.yaml` unless asked to change it. Keep `file_context: true` with `builtin_tools: false`: browser chats have session IDs, so a bare `/api/chat/completions` request can miss file-context regressions.
+- For attachment changes, run the [disposable-container checks](README.md#attachment-regression-checks) after building the image. They use synthetic files and a fake provider, so no running model is needed. Also try a synthetic PDF and image together in the browser, then ask a follow-up without reattaching.
+- `example/` is reference material; `tools/model/medgemma-2/` is a separate text-only Bun experiment. Its focused tests run from the root with `bun test tools/model/medgemma-2/extract.test.ts`.
